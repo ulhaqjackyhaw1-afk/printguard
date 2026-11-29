@@ -247,6 +247,8 @@ public class AdminService : IAdminService
 
     public async Task<ApiResponse<List<PrinterDto>>> GetPrintersAsync()
     {
+        await WindowsPrinterDiscovery.SyncWithDatabaseAsync(_db);
+
         var printers = await _db.Printers
             .Include(p => p.PrintJobs)
             .OrderBy(p => p.Name)

@@ -135,7 +135,10 @@ public class SpoolerManager
         var def = new WinSpool.PRINTER_DEFAULTS { DesiredAccess = WinSpool.PRINTER_ALL_ACCESS };
         if (!WinSpool.OpenPrinter(printerName, out var hPrinter, ref def))
         {
-            return false;
+            if (!WinSpool.OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
+            {
+                return false;
+            }
         }
 
         try

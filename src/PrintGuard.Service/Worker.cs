@@ -46,7 +46,8 @@ public class Worker : BackgroundService
         // 1. Register Client Device
         await RegisterDeviceAsync(stoppingToken);
 
-        var pollInterval = TimeSpan.FromSeconds(_config.GetValue<int>("PrintGuard:QueuePollIntervalSeconds", 2));
+        var pollMs = _config.GetValue<int>("PrintGuard:QueuePollIntervalMs", 150);
+        var pollInterval = TimeSpan.FromMilliseconds(Math.Max(50, pollMs));
         var heartbeatInterval = TimeSpan.FromSeconds(_config.GetValue<int>("PrintGuard:HeartbeatIntervalSeconds", 60));
         var lastHeartbeat = DateTime.MinValue;
 
@@ -81,7 +82,12 @@ public class Worker : BackgroundService
                                 job.JobId, printer, job.DocumentName, job.UserName);
 
                             // HOLD Job immediately (Fail-closed)
-                            _spooler.HoldJob(printer, job.JobId);
+                            var held = _spooler.HoldJob(printer, job.JobId);
+                            if (!held)
+                            {
+                                _logger.LogWarning("Failed to pause job {JobId} on {Printer} (Win32 error: {Error}). Try running PrintGuard.Service as Administrator.",
+                                    job.JobId, printer, System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+                            }
                             _processedJobs.Add(job.JobId);
 
                             // Register with Central Server API

@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using Microsoft.EntityFrameworkCore;
 using PrintGuard.Application.DTOs;
@@ -10,6 +12,10 @@ public static class WindowsPrinterDiscovery
 {
     private const int PRINTER_ENUM_LOCAL = 0x00000002;
     private const int PRINTER_ENUM_CONNECTIONS = 0x00000004;
+    private const int PRINTER_ATTRIBUTE_WORK_OFFLINE = 0x00000400;
+    private const int PRINTER_STATUS_ERROR = 0x00000002;
+    private const int PRINTER_STATUS_OFFLINE = 0x00000080;
+    private const int PRINTER_STATUS_NOT_AVAILABLE = 0x00001000;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct PRINTER_INFO_2
@@ -74,6 +80,9 @@ public static class WindowsPrinterDiscovery
 
                         if (!string.IsNullOrWhiteSpace(info.pPrinterName))
                         {
+                            bool isOffline = (info.Attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE) != 0 ||
+                                             (info.Status & (PRINTER_STATUS_OFFLINE | PRINTER_STATUS_NOT_AVAILABLE | PRINTER_STATUS_ERROR)) != 0;
+
                             list.Add(new PrinterDto(
                                 Id: 0,
                                 Name: info.pPrinterName,
@@ -81,7 +90,7 @@ public static class WindowsPrinterDiscovery
                                 IpAddress: info.pPortName,
                                 Location: string.IsNullOrEmpty(info.pLocation) ? Environment.MachineName : info.pLocation,
                                 PrinterServer: Environment.MachineName,
-                                IsActive: true,
+                                IsActive: !isOffline,
                                 TotalJobs: 0,
                                 TotalPages: 0
                             ));
@@ -105,7 +114,7 @@ public static class WindowsPrinterDiscovery
     public static async Task SyncWithDatabaseAsync(ApplicationDbContext db)
     {
         var detected = DiscoverLocalPrinters();
-        if (detected.Count == 0) return;
+        var detectedNames = new HashSet<string>(detected.Select(d => d.Name.ToLower()));
 
         foreach (var p in detected)
         {
@@ -119,7 +128,7 @@ public static class WindowsPrinterDiscovery
                     IpAddress = p.IpAddress,
                     Location = p.Location,
                     PrinterServer = p.PrinterServer,
-                    IsActive = true,
+                    IsActive = p.IsActive,
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -136,8 +145,46 @@ public static class WindowsPrinterDiscovery
                 });
                 await db.SaveChangesAsync();
 
-                Console.WriteLine($"[PrintGuard] Auto-registered local printer: {newPrinter.Name}");
+                Console.WriteLine($"[PrintGuard] Auto-registered local printer: {newPrinter.Name} (Online={p.IsActive})");
             }
+            else
+            {
+                exists.IsActive = p.IsActive;
+                exists.IpAddress = p.IpAddress ?? exists.IpAddress;
+                exists.Model = p.Model ?? exists.Model;
+            }
+        }
+
+        // Check non-Windows-discovered printers (e.g. seeded LAN IPs) via quick Ping
+        var nonLocalPrinters = await db.Printers
+            .Where(x => !detectedNames.Contains(x.Name.ToLower()))
+            .ToListAsync();
+
+        if (nonLocalPrinters.Count > 0)
+        {
+            await Task.WhenAll(nonLocalPrinters.Select(async printer =>
+            {
+                printer.IsActive = await IsIpReachableAsync(printer.IpAddress);
+            }));
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task<bool> IsIpReachableAsync(string? ipAddress)
+    {
+        if (string.IsNullOrWhiteSpace(ipAddress) || !IPAddress.TryParse(ipAddress.Trim(), out var ip))
+            return false;
+
+        try
+        {
+            using var ping = new Ping();
+            var reply = await ping.SendPingAsync(ip, 300);
+            return reply.Status == IPStatus.Success;
+        }
+        catch
+        {
+            return false;
         }
     }
 }
