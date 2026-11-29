@@ -173,6 +173,17 @@ using (var scope = app.Services.CreateScope())
                 Console.WriteLine("[PrintGuard] Seeded initial database records.");
             }
         }
+
+        // Ensure default seeded admin has a valid BCrypt hash for Admin@123456
+        const string placeholderAdminHash = "$2a$11$zW6Yk6uD9bJqN1pX3XkMe.l9S1yFpMvT/7lq6M3cQz5E9gS.d4.sK";
+        var defaultAdmin = await db.AdminUsers.FirstOrDefaultAsync(a => a.Username == "admin");
+        if (defaultAdmin != null && defaultAdmin.PasswordHash == placeholderAdminHash)
+        {
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+            defaultAdmin.PasswordHash = hasher.HashPassword("Admin@123456");
+            await db.SaveChangesAsync();
+            Console.WriteLine("[PrintGuard] Updated default admin password hash.");
+        }
     }
     catch (Exception ex)
     {

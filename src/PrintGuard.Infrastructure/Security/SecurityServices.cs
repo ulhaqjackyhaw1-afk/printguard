@@ -20,7 +20,10 @@ public class BCryptPasswordHasher : IPasswordHasher
     {
         try
         {
-            return BCrypt.Net.BCrypt.EnhancedVerify(password, passwordHash);
+            if (BCrypt.Net.BCrypt.EnhancedVerify(password, passwordHash))
+                return true;
+
+            return BCrypt.Net.BCrypt.Verify(password, passwordHash);
         }
         catch
         {
