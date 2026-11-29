@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PrintGuard.QueueManager")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ae5f38c1ca592f41fd5970e615cc0287617cb77b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+18a9a35d57787e1f8cffaae093589ca4f77953bb")]
 [assembly: System.Reflection.AssemblyProductAttribute("PrintGuard.QueueManager")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PrintGuard.QueueManager")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
