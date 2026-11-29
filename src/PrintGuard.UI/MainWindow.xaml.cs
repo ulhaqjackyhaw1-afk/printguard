@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows;
 using PrintGuard.Application.DTOs;
+using PrintGuard.Application.Helpers;
 
 namespace PrintGuard.UI;
 
@@ -12,7 +13,7 @@ public partial class MainWindow : Window
     private readonly string _jobId;
     private readonly string _printerName;
     private readonly string _documentName;
-    private readonly long _computerId;
+    private long _computerId;
     private readonly int _spoolerJobId;
     private readonly HttpClient _http;
 
@@ -49,12 +50,43 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        await EnsureComputerRegisteredAsync();
+
         // Check for existing Remember Me session token
         var savedToken = LoadSavedSession();
         if (!string.IsNullOrEmpty(savedToken) && Guid.TryParse(_jobId, out var parsedGuid))
         {
             // Attempt automatic authorization with session token
             await AttemptSessionAuthorize(parsedGuid, savedToken);
+        }
+    }
+
+    private async Task EnsureComputerRegisteredAsync()
+    {
+        if (_computerId > 0) return;
+
+        try
+        {
+            var req = new RegisterDeviceRequest(
+                Hostname: Environment.MachineName,
+                IpAddress: NetworkHelper.GetLocalNetworkIpAddress(),
+                WindowsVersion: Environment.OSVersion.ToString(),
+                AgentVersion: "1.0.0"
+            );
+
+            var res = await _http.PostAsJsonAsync("devices/register", req);
+            if (res.IsSuccessStatusCode)
+            {
+                var body = await res.Content.ReadFromJsonAsync<ApiResponse<RegisterDeviceResponse>>();
+                if (body?.Data != null)
+                {
+                    _computerId = body.Data.ComputerId;
+                }
+            }
+        }
+        catch
+        {
+            // Will be retried or reported during login if server is unreachable
         }
     }
 
@@ -109,6 +141,8 @@ public partial class MainWindow : Window
 
         try
         {
+            await EnsureComputerRegisteredAsync();
+
             if (!Guid.TryParse(_jobId, out var jobIdGuid))
             {
                 // In standalone demo mode, validate against login endpoint
@@ -116,7 +150,8 @@ public partial class MainWindow : Window
                 var loginRes = await _http.PostAsJsonAsync("auth/login", loginReq);
                 if (!loginRes.IsSuccessStatusCode)
                 {
-                    ShowError("Invalid username or password, or user is disabled.");
+                    var errorObj = await loginRes.Content.ReadFromJsonAsync<ApiResponse<LoginResponse>>();
+                    ShowError(errorObj?.Message ?? "Invalid username or password, or user is disabled.");
                     return;
                 }
 

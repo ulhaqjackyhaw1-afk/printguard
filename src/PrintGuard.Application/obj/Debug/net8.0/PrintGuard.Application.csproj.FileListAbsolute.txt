@@ -14,3 +14,19 @@ D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Application\obj\Debug\net8.0\Pr
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Application\obj\Debug\net8.0\refint\PrintGuard.Application.dll
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.pdb
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Application\obj\Debug\net8.0\ref\PrintGuard.Application.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Application\bin\Debug\net8.0\PrintGuard.Application.deps.json
+C:\ulhaq\project\printguard\src\PrintGuard.Application\bin\Debug\net8.0\PrintGuard.Application.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Application\bin\Debug\net8.0\PrintGuard.Application.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.Application\bin\Debug\net8.0\PrintGuard.Domain.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Application\bin\Debug\net8.0\PrintGuard.Domain.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.csproj.AssemblyReference.cache
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.AssemblyInfoInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.AssemblyInfo.cs
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.csproj.CoreCompileInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.sourcelink.json
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGua.1EED4600.Up2Date
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\refint\PrintGuard.Application.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\PrintGuard.Application.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.Application\obj\Debug\net8.0\ref\PrintGuard.Application.dll

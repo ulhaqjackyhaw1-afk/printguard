@@ -45,19 +45,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Magang ICT\\.nuget\\packages\\": {}
+    "C:\\Users\\user\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.UI\\PrintGuard.UI.csproj",
+      "projectUniqueName": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.UI\\PrintGuard.UI.csproj",
       "projectName": "PrintGuard.UI",
-      "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.UI\\PrintGuard.UI.csproj",
-      "packagesPath": "C:\\Users\\Magang ICT\\.nuget\\packages\\",
-      "outputPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.UI\\obj\\",
+      "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.UI\\PrintGuard.UI.csproj",
+      "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+      "outputPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.UI\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Magang ICT\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0-windows"
@@ -69,8 +69,8 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "projectReferences": {
-            "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Application\\PrintGuard.Application.csproj": {
-              "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Application\\PrintGuard.Application.csproj"
+            "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Application\\PrintGuard.Application.csproj": {
+              "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Application\\PrintGuard.Application.csproj"
             }
           }
         }

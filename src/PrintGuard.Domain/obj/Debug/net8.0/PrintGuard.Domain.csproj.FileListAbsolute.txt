@@ -10,3 +10,15 @@ D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGu
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Domain\obj\Debug\net8.0\refint\PrintGuard.Domain.dll
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.pdb
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Domain\obj\Debug\net8.0\ref\PrintGuard.Domain.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\bin\Debug\net8.0\PrintGuard.Domain.deps.json
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\bin\Debug\net8.0\PrintGuard.Domain.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\bin\Debug\net8.0\PrintGuard.Domain.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.AssemblyInfoInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.AssemblyInfo.cs
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.csproj.CoreCompileInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.sourcelink.json
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\refint\PrintGuard.Domain.dll
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\PrintGuard.Domain.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.Domain\obj\Debug\net8.0\ref\PrintGuard.Domain.dll

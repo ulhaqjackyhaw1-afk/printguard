@@ -1907,19 +1907,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Magang ICT\\.nuget\\packages\\": {}
+    "C:\\Users\\user\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Service\\PrintGuard.Service.csproj",
+      "projectUniqueName": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Service\\PrintGuard.Service.csproj",
       "projectName": "PrintGuard.Service",
-      "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Service\\PrintGuard.Service.csproj",
-      "packagesPath": "C:\\Users\\Magang ICT\\.nuget\\packages\\",
-      "outputPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Service\\obj\\",
+      "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Service\\PrintGuard.Service.csproj",
+      "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+      "outputPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Service\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Magang ICT\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0-windows"
@@ -1931,14 +1931,14 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "projectReferences": {
-            "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Application\\PrintGuard.Application.csproj": {
-              "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Application\\PrintGuard.Application.csproj"
+            "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Application\\PrintGuard.Application.csproj": {
+              "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Application\\PrintGuard.Application.csproj"
             },
-            "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Domain\\PrintGuard.Domain.csproj": {
-              "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.Domain\\PrintGuard.Domain.csproj"
+            "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Domain\\PrintGuard.Domain.csproj": {
+              "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.Domain\\PrintGuard.Domain.csproj"
             },
-            "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj": {
-              "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj"
+            "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj": {
+              "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj"
             }
           }
         }

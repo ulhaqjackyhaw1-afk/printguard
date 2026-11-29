@@ -20,7 +20,7 @@ public partial class App : System.Windows.Application
             string jobId = string.Empty;
             string printer = "PRN-LAN-01-FINANCE";
             string doc = "Document.pdf";
-            long computerId = 1;
+            long computerId = 0;
             int spoolerId = 101;
 
             for (int i = 0; i < e.Args.Length; i++)

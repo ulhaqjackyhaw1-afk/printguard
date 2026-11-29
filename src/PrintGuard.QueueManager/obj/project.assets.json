@@ -8,19 +8,19 @@
     "net8.0-windows7.0": []
   },
   "packageFolders": {
-    "C:\\Users\\Magang ICT\\.nuget\\packages\\": {}
+    "C:\\Users\\user\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj",
+      "projectUniqueName": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj",
       "projectName": "PrintGuard.QueueManager",
-      "projectPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj",
-      "packagesPath": "C:\\Users\\Magang ICT\\.nuget\\packages\\",
-      "outputPath": "D:\\1. MAGANG\\2. ULHAQ\\print-agent\\src\\PrintGuard.QueueManager\\obj\\",
+      "projectPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.QueueManager\\PrintGuard.QueueManager.csproj",
+      "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+      "outputPath": "C:\\ulhaq\\project\\printguard\\src\\PrintGuard.QueueManager\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Magang ICT\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0-windows"

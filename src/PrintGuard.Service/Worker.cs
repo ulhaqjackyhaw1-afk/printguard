@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using PrintGuard.Application.DTOs;
+using PrintGuard.Application.Helpers;
 using PrintGuard.QueueManager;
 
 namespace PrintGuard.Service;
@@ -112,9 +113,10 @@ public class Worker : BackgroundService
         try
         {
             var hostname = Environment.MachineName;
+            var ipAddress = NetworkHelper.GetLocalNetworkIpAddress();
             var request = new RegisterDeviceRequest(
                 Hostname: hostname,
-                IpAddress: "127.0.0.1",
+                IpAddress: ipAddress,
                 WindowsVersion: Environment.OSVersion.ToString(),
                 AgentVersion: "1.0.0"
             );
@@ -143,11 +145,16 @@ public class Worker : BackgroundService
 
     private async Task SendHeartbeatAsync(CancellationToken ct)
     {
-        if (_computerId == 0) return;
+        if (_computerId == 0)
+        {
+            await RegisterDeviceAsync(ct);
+            return;
+        }
 
         try
         {
-            var req = new HeartbeatRequest(_computerId, _deviceToken, "1.0.0", "127.0.0.1");
+            var ipAddress = NetworkHelper.GetLocalNetworkIpAddress();
+            var req = new HeartbeatRequest(_computerId, _deviceToken, "1.0.0", ipAddress);
             await _http.PostAsJsonAsync("devices/heartbeat", req, ct);
         }
         catch (Exception ex)

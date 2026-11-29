@@ -10,3 +10,15 @@ D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.QueueManager\obj\Debug\net8.0-w
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\refint\PrintGuard.QueueManager.dll
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.pdb
 D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\ref\PrintGuard.QueueManager.dll
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\bin\Debug\net8.0-windows\PrintGuard.QueueManager.deps.json
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\bin\Debug\net8.0-windows\PrintGuard.QueueManager.dll
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\bin\Debug\net8.0-windows\PrintGuard.QueueManager.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.GeneratedMSBuildEditorConfig.editorconfig
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.AssemblyInfoInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.AssemblyInfo.cs
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.csproj.CoreCompileInputs.cache
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.sourcelink.json
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.dll
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\refint\PrintGuard.QueueManager.dll
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\PrintGuard.QueueManager.pdb
+C:\ulhaq\project\printguard\src\PrintGuard.QueueManager\obj\Debug\net8.0-windows\ref\PrintGuard.QueueManager.dll
