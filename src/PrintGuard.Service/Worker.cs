@@ -78,8 +78,8 @@ public class Worker : BackgroundService
                     {
                         if (!_processedJobs.Contains(job.JobId))
                         {
-                            _logger.LogInformation("New print job detected: JobId={JobId}, Printer={Printer}, Document={Doc}, User={User}",
-                                job.JobId, printer, job.DocumentName, job.UserName);
+                            _logger.LogInformation("New print job detected: JobId={JobId}, Printer={Printer}, Document={Doc}, User={User}, ColorMode={ColorMode}, Copies={Copies}",
+                                job.JobId, printer, job.DocumentName, job.UserName, job.ColorMode, job.Copies);
 
                             // HOLD Job immediately (Fail-closed)
                             var held = _spooler.HoldJob(printer, job.JobId);
