@@ -179,8 +179,8 @@ public class Worker : BackgroundService
                 PrinterId: 0,
                 DocumentName: job.DocumentName,
                 TotalPages: job.TotalPages > 0 ? job.TotalPages : 1,
-                Copies: 1,
-                ColorMode: "MONO",
+                Copies: job.Copies > 0 ? job.Copies : 1,
+                ColorMode: job.ColorMode,
                 PrinterName: printerName
             );
 

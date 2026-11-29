@@ -12,7 +12,9 @@ public record SpoolerJobDetail(
     int TotalPages,
     int PagesPrinted,
     int StatusFlags,
-    DateTime SubmittedTime
+    DateTime SubmittedTime,
+    string ColorMode = "MONO",
+    int Copies = 1
 );
 
 public class SpoolerManager
@@ -87,6 +89,8 @@ public class SpoolerManager
                             DateTimeKind.Local
                         );
 
+                        var (colorMode, copies) = ExtractDevModeSettings(job.pDevMode);
+
                         result.Add(new SpoolerJobDetail(
                             job.JobId,
                             job.pPrinterName ?? printerName,
@@ -96,7 +100,9 @@ public class SpoolerManager
                             job.TotalPages,
                             job.PagesPrinted,
                             job.Status,
-                            dt
+                            dt,
+                            colorMode,
+                            copies
                         ));
                     }
                 }
@@ -112,6 +118,28 @@ public class SpoolerManager
         }
 
         return result;
+    }
+
+    private static (string ColorMode, int Copies) ExtractDevModeSettings(IntPtr pDevMode)
+    {
+        if (pDevMode == IntPtr.Zero)
+            return ("MONO", 1);
+
+        try
+        {
+            var devMode = Marshal.PtrToStructure<WinSpool.DEVMODE>(pDevMode);
+            var isColor = ((devMode.dmFields & WinSpool.DM_COLOR) != 0 && devMode.dmColor == WinSpool.DMCOLOR_COLOR)
+                          || devMode.dmColor == WinSpool.DMCOLOR_COLOR;
+            var copies = (devMode.dmFields & WinSpool.DM_COPIES) != 0 && devMode.dmCopies > 0
+                ? devMode.dmCopies
+                : 1;
+
+            return (isColor ? "COLOR" : "MONO", copies);
+        }
+        catch
+        {
+            return ("MONO", 1);
+        }
     }
 
     public bool HoldJob(string printerName, int jobId)
