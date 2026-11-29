@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using PrintGuard.QueueManager.Native;
 
 namespace PrintGuard.QueueManager;
@@ -128,11 +129,29 @@ public class SpoolerManager
         try
         {
             var devMode = Marshal.PtrToStructure<WinSpool.DEVMODE>(pDevMode);
-            var isColor = ((devMode.dmFields & WinSpool.DM_COLOR) != 0 && devMode.dmColor == WinSpool.DMCOLOR_COLOR)
-                          || devMode.dmColor == WinSpool.DMCOLOR_COLOR;
             var copies = (devMode.dmFields & WinSpool.DM_COPIES) != 0 && devMode.dmCopies > 0
                 ? devMode.dmCopies
                 : 1;
+
+            if ((devMode.dmFields & WinSpool.DM_COLOR) != 0 && devMode.dmColor == WinSpool.DMCOLOR_MONOCHROME)
+                return ("MONO", copies);
+
+            // Windows V4 Class Drivers (e.g. Epson ESC/P-R V4) often store Monochrome/Grayscale
+            // in the PrintTicket XML inside DEVMODE's dmDriverExtra while leaving dmColor=2.
+            if (devMode.dmDriverExtra > 0 && devMode.dmSize > 0)
+            {
+                var extraBytes = new byte[devMode.dmDriverExtra];
+                Marshal.Copy(IntPtr.Add(pDevMode, devMode.dmSize), extraBytes, 0, devMode.dmDriverExtra);
+
+                var utf8 = Encoding.UTF8.GetString(extraBytes);
+                var utf16 = Encoding.Unicode.GetString(extraBytes);
+
+                if (ContainsMonochromeSetting(utf8) || ContainsMonochromeSetting(utf16))
+                    return ("MONO", copies);
+            }
+
+            var isColor = ((devMode.dmFields & WinSpool.DM_COLOR) != 0 && devMode.dmColor == WinSpool.DMCOLOR_COLOR)
+                          || devMode.dmColor == WinSpool.DMCOLOR_COLOR;
 
             return (isColor ? "COLOR" : "MONO", copies);
         }
@@ -140,6 +159,12 @@ public class SpoolerManager
         {
             return ("MONO", 1);
         }
+    }
+
+    private static bool ContainsMonochromeSetting(string text)
+    {
+        return text.Contains("psk:Monochrome", StringComparison.OrdinalIgnoreCase)
+               || text.Contains("psk:Grayscale", StringComparison.OrdinalIgnoreCase);
     }
 
     public bool HoldJob(string printerName, int jobId)
