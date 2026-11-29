@@ -7,6 +7,8 @@
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
+        Topmost="True"
+        ShowActivated="True"
         FontFamily="Segoe UI, Inter, sans-serif"
         ResizeMode="NoResize">
 

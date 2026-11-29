@@ -52,6 +52,8 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        BringToFrontWithSound();
+
         await EnsureComputerRegisteredAsync();
 
         // Check for existing Remember Me session token
@@ -60,6 +62,25 @@ public partial class MainWindow : Window
         {
             // Attempt automatic authorization with session token
             await AttemptSessionAuthorize(parsedGuid, savedToken);
+        }
+    }
+
+    private void BringToFrontWithSound()
+    {
+        try
+        {
+            System.Media.SystemSounds.Exclamation.Play();
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+
+            Topmost = true;
+            Activate();
+            Focus();
+            TxtUsername.Focus();
+        }
+        catch
+        {
+            // Ignore audio/focus errors on headless or restricted sessions
         }
     }
 
