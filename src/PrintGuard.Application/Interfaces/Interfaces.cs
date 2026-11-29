@@ -58,6 +58,7 @@ public interface IAdminService
     Task<ApiResponse<UserDto>> UpdateUserAsync(long id, UserUpdateRequest request, long adminUserId);
     Task<ApiResponse<bool>> ResetUserPasswordAsync(long id, string newPassword, long adminUserId);
     Task<ApiResponse<bool>> SetUserStatusAsync(long id, bool isActive, long adminUserId);
+    Task<ApiResponse<bool>> DeleteUserAsync(long id, long adminUserId);
     Task<ApiResponse<List<PrinterDto>>> GetPrintersAsync();
     Task<ApiResponse<PrinterDto>> CreatePrinterAsync(PrinterDto dto, long adminUserId);
     Task<ApiResponse<PrinterDto>> UpdatePrinterAsync(long id, PrinterDto dto, long adminUserId);

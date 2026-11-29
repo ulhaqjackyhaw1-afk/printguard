@@ -2,11 +2,27 @@ import React, { useState, useEffect } from 'react';
 import { 
   Printer, Users, Monitor, FileText, CheckCircle2, XCircle, 
   Clock, ShieldAlert, BarChart3, Settings, LogOut, Search,
-  Download, Plus, RefreshCw, AlertTriangle, X
+  Download, Plus, RefreshCw, AlertTriangle, X, Pencil, Trash2, Lock
 } from 'lucide-react';
 import { api } from './services/api';
 
+const EMPTY_USER_FORM = {
+  fullName: '',
+  username: '',
+  password: '',
+  employeeId: '',
+  email: '',
+  departmentId: 1,
+  position: '',
+  isActive: true
+};
+
 export default function App() {
+  const [currentAdmin, setCurrentAdmin] = useState(() => api.getStoredAdmin());
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+
   const [activeTab, setActiveTab] = useState('dashboard');
   const [dashboardData, setDashboardData] = useState(null);
   const [users, setUsers] = useState([]);
@@ -17,25 +33,56 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Add Employee Modal state
-  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
+  // Add / Edit Employee Modal state
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [successToast, setSuccessToast] = useState('');
-  const [userForm, setUserForm] = useState({
-    fullName: '',
-    username: '',
-    password: '',
-    employeeId: '',
-    email: '',
-    departmentId: 1,
-    position: ''
-  });
+  const [userForm, setUserForm] = useState(EMPTY_USER_FORM);
 
-  // Load initial data
+  const showToast = (message) => {
+    setSuccessToast(message);
+    setTimeout(() => setSuccessToast(''), 4000);
+  };
+
+  // Load initial data when logged in or tab changes
   useEffect(() => {
-    loadData();
-  }, [activeTab]);
+    if (currentAdmin) {
+      loadData();
+    }
+  }, [activeTab, currentAdmin]);
+
+  // Live search for users tab
+  useEffect(() => {
+    if (!currentAdmin || activeTab !== 'users') return;
+    const timer = setTimeout(async () => {
+      const u = await api.getUsers(searchQuery);
+      setUsers(u);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const admin = await api.adminLogin(loginForm.username.trim(), loginForm.password);
+      setCurrentAdmin(admin);
+      setLoginForm({ username: '', password: '' });
+    } catch (err) {
+      setLoginError(err.message || 'Login gagal. Periksa username dan password.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    api.adminLogout();
+    setCurrentAdmin(null);
+    setActiveTab('dashboard');
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -64,49 +111,97 @@ export default function App() {
     }
   };
 
-  const handleCreateUser = async (e) => {
+  const openAddUserModal = () => {
+    setEditingUser(null);
+    setFormError('');
+    setUserForm(EMPTY_USER_FORM);
+    setIsUserModalOpen(true);
+  };
+
+  const openEditUserModal = (user) => {
+    setEditingUser(user);
+    setFormError('');
+    setUserForm({
+      fullName: user.fullName || '',
+      username: user.username || '',
+      password: '',
+      employeeId: user.employeeId || '',
+      email: user.email || '',
+      departmentId: user.departmentId || 1,
+      position: user.position || '',
+      isActive: user.isActive ?? true
+    });
+    setIsUserModalOpen(true);
+  };
+
+  const handleSaveUser = async (e) => {
     e.preventDefault();
     setFormError('');
 
-    if (!userForm.fullName || !userForm.username || !userForm.password) {
+    if (!userForm.fullName || (!editingUser && (!userForm.username || !userForm.password))) {
       setFormError('Nama lengkap, username, dan password wajib diisi.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const newUser = await api.createUser({
-        ...userForm,
-        departmentId: Number(userForm.departmentId)
-      });
+      if (editingUser) {
+        const updated = await api.updateUser(editingUser.id, {
+          employeeId: userForm.employeeId || null,
+          fullName: userForm.fullName,
+          email: userForm.email || null,
+          departmentId: Number(userForm.departmentId),
+          position: userForm.position || null,
+          isActive: userForm.isActive
+        });
 
-      setUsers([newUser, ...users]);
-      setIsAddUserOpen(false);
-      setUserForm({
-        fullName: '',
-        username: '',
-        password: '',
-        employeeId: '',
-        email: '',
-        departmentId: 1,
-        position: ''
-      });
+        if (userForm.password.trim()) {
+          await api.resetUserPassword(editingUser.id, userForm.password);
+        }
 
-      setSuccessToast(`Karyawan ${newUser.fullName} berhasil ditambahkan!`);
-      setTimeout(() => setSuccessToast(''), 4000);
+        setUsers(users.map(u => u.id === editingUser.id ? updated : u));
+        setIsUserModalOpen(false);
+        showToast(`Data ${updated.fullName} berhasil diperbarui!`);
+      } else {
+        const newUser = await api.createUser({
+          ...userForm,
+          departmentId: Number(userForm.departmentId)
+        });
+
+        setUsers([newUser, ...users]);
+        setIsUserModalOpen(false);
+        setUserForm(EMPTY_USER_FORM);
+        showToast(`Karyawan ${newUser.fullName} berhasil ditambahkan!`);
+      }
     } catch (err) {
-      setFormError(err.message || 'Gagal menambahkan karyawan.');
+      setFormError(err.message || 'Gagal menyimpan data karyawan.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleDeleteUser = async (user) => {
+    if (!window.confirm(`Hapus karyawan "${user.fullName}" (${user.username})?`)) {
+      return;
+    }
+    try {
+      await api.deleteUser(user.id);
+      setUsers(users.filter(u => u.id !== user.id));
+      showToast(`Karyawan ${user.fullName} berhasil dihapus.`);
+    } catch (err) {
+      alert(err.message || 'Gagal menghapus karyawan.');
+    }
+  };
+
   const handleToggleStatus = async (user) => {
     const nextStatus = !user.isActive;
-    await api.setUserStatus(user.id, nextStatus);
-    setUsers(users.map(u => u.id === user.id ? { ...u, isActive: nextStatus } : u));
-    setSuccessToast(`Status ${user.fullName} diubah menjadi ${nextStatus ? 'ACTIVE' : 'INACTIVE'}`);
-    setTimeout(() => setSuccessToast(''), 3000);
+    try {
+      await api.setUserStatus(user.id, nextStatus);
+      setUsers(users.map(u => u.id === user.id ? { ...u, isActive: nextStatus } : u));
+      showToast(`Status ${user.fullName} diubah menjadi ${nextStatus ? 'ACTIVE' : 'INACTIVE'}`);
+    } catch (err) {
+      alert(err.message || 'Gagal mengubah status karyawan.');
+    }
   };
 
   const exportHistoryCSV = () => {
@@ -133,6 +228,65 @@ export default function App() {
     link.click();
     document.body.removeChild(link);
   };
+
+  if (!currentAdmin) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-lg p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
+              <Printer className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-bold text-slate-900 text-lg leading-none">PrintGuard</h1>
+              <p className="text-[11px] text-slate-500 mt-1">Admin Console Login</p>
+            </div>
+          </div>
+
+          {loginError && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs">
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
+              <input
+                type="text"
+                placeholder="admin"
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                value={loginForm.username}
+                onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              {loginLoading ? 'Memverifikasi...' : 'Masuk ke Admin Console'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-[#F8FAFC]">
@@ -202,15 +356,19 @@ export default function App() {
         {/* User Footer */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-xs">
-              AD
+            <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs uppercase">
+              {(currentAdmin.fullName || currentAdmin.username || 'AD').slice(0, 2)}
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-800">Admin IT</p>
-              <p className="text-[10px] text-slate-400">admin@company.local</p>
+              <p className="text-xs font-semibold text-slate-800">{currentAdmin.fullName || currentAdmin.username}</p>
+              <p className="text-[10px] text-slate-400">{currentAdmin.role || 'ADMIN'} • {currentAdmin.username}</p>
             </div>
           </div>
-          <button className="text-slate-400 hover:text-red-500 p-1.5 rounded-md hover:bg-slate-50 transition">
+          <button
+            onClick={handleLogout}
+            title="Logout"
+            className="text-slate-400 hover:text-red-500 p-1.5 rounded-md hover:bg-red-50 transition"
+          >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
@@ -405,7 +563,7 @@ export default function App() {
                   />
                 </div>
                 <button 
-                  onClick={() => setIsAddUserOpen(true)}
+                  onClick={openAddUserModal}
                   className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -443,13 +601,31 @@ export default function App() {
                           {u.isActive ? 'ACTIVE' : 'INACTIVE'}
                         </button>
                       </td>
-                      <td className="px-6 py-3.5 text-right space-x-2">
-                        <button 
-                          onClick={() => handleToggleStatus(u)}
-                          className="text-blue-600 hover:underline font-medium"
-                        >
-                          {u.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
+                      <td className="px-6 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            onClick={() => openEditUserModal(u)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-blue-600 hover:bg-blue-50 rounded transition"
+                            title="Edit karyawan"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleToggleStatus(u)}
+                            className="px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 rounded transition"
+                          >
+                            {u.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteUser(u)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 rounded transition"
+                            title="Hapus karyawan"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -672,8 +848,8 @@ export default function App() {
         </div>
       </main>
 
-      {/* Add Employee Modal */}
-      {isAddUserOpen && (
+      {/* Add / Edit Employee Modal */}
+      {isUserModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -681,17 +857,19 @@ export default function App() {
                 <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
                   <Users className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-slate-800 text-sm">Tambah Karyawan Baru</h3>
+                <h3 className="font-bold text-slate-800 text-sm">
+                  {editingUser ? `Edit Karyawan: ${editingUser.fullName}` : 'Tambah Karyawan Baru'}
+                </h3>
               </div>
               <button 
-                onClick={() => setIsAddUserOpen(false)}
+                onClick={() => setIsUserModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 rounded-md"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateUser} className="p-6 space-y-4">
+            <form onSubmit={handleSaveUser} className="p-6 space-y-4">
               {formError && (
                 <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs">
                   {formError}
@@ -715,24 +893,27 @@ export default function App() {
                   <input 
                     type="text" 
                     placeholder="rian.pratama"
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 font-mono"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 font-mono disabled:bg-slate-50 disabled:text-slate-400"
                     value={userForm.username}
                     onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
-                    required
+                    disabled={!!editingUser}
+                    required={!editingUser}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {editingUser ? 'Password Baru (Opsional)' : 'Password *'}
+                  </label>
                   <input 
                     type="password" 
-                    placeholder="Min. 6 karakter"
+                    placeholder={editingUser ? 'Kosongkan jika tetap' : 'Min. 6 karakter'}
                     className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
                     value={userForm.password}
                     onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
-                    required
+                    required={!editingUser}
                   />
                 </div>
                 <div>
@@ -787,7 +968,7 @@ export default function App() {
               <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddUserOpen(false)}
+                  onClick={() => setIsUserModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
                 >
                   Batal
@@ -797,7 +978,7 @@ export default function App() {
                   disabled={isSubmitting}
                   className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition disabled:opacity-50"
                 >
-                  {isSubmitting ? 'Menyimpan...' : 'Simpan Karyawan'}
+                  {isSubmitting ? 'Menyimpan...' : editingUser ? 'Simpan Perubahan' : 'Simpan Karyawan'}
                 </button>
               </div>
             </form>

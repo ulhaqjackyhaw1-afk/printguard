@@ -231,6 +231,20 @@ public class AdminService : IAdminService
         return ApiResponse<bool>.Ok(true, $"User is now {(isActive ? "active" : "inactive")}");
     }
 
+    public async Task<ApiResponse<bool>> DeleteUserAsync(long id, long adminUserId)
+    {
+        var user = await _db.Users.FindAsync(id);
+        if (user == null)
+            return ApiResponse<bool>.Fail("User not found");
+
+        var username = user.Username;
+        _db.Users.Remove(user);
+        await _db.SaveChangesAsync();
+        await _audit.LogAsync(adminUserId, null, "DELETE_USER", "User", id.ToString(), $"Admin deleted user {username}");
+
+        return ApiResponse<bool>.Ok(true, "User deleted successfully");
+    }
+
     public async Task<ApiResponse<List<PrinterDto>>> GetPrintersAsync()
     {
         var printers = await _db.Printers

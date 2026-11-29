@@ -84,6 +84,17 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [HttpDelete("users/{id:long}")]
+    public async Task<IActionResult> DeleteUser(long id)
+    {
+        var adminId = GetAdminId();
+        var result = await _adminService.DeleteUserAsync(id, adminId);
+        if (!result.Success)
+            return NotFound(result);
+
+        return Ok(result);
+    }
+
     [HttpGet("printers")]
     public async Task<IActionResult> GetPrinters()
     {

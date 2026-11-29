@@ -1,9 +1,50 @@
 const API_BASE = '/api/v1';
+const TOKEN_KEY = 'pg_admin_token';
+const ADMIN_KEY = 'pg_admin_user';
+
+function getAuthHeaders(extra = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra
+  };
+}
 
 export const api = {
+  getStoredAdmin() {
+    try {
+      const raw = localStorage.getItem(ADMIN_KEY);
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!raw || !token) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+
+  async adminLogin(username, password) {
+    const res = await fetch(`${API_BASE}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Username atau password admin salah.');
+    }
+    localStorage.setItem(TOKEN_KEY, json.data.token);
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(json.data));
+    return json.data;
+  },
+
+  adminLogout() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(ADMIN_KEY);
+  },
+
   async getDashboard() {
     try {
-      const res = await fetch(`${API_BASE}/admin/dashboard`);
+      const res = await fetch(`${API_BASE}/admin/dashboard`, { headers: getAuthHeaders() });
       if (!res.ok) throw new Error('API offline');
       const json = await res.json();
       return json.data || getMockDashboard();
@@ -27,47 +68,57 @@ export const api = {
   },
 
   async createUser(data) {
-    try {
-      const res = await fetch(`${API_BASE}/admin/users`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to create user');
-      return json.data;
-    } catch (e) {
-      console.warn("Backend API unavailable, simulating user creation", e);
-      // Fallback local simulation
-      return {
-        id: Date.now(),
-        employeeId: data.employeeId || `EMP-${Math.floor(100 + Math.random() * 900)}`,
-        fullName: data.fullName,
-        username: data.username,
-        email: data.email,
-        department: data.departmentId === 1 ? 'Information Technology' : 
-                    data.departmentId === 2 ? 'Finance & Accounting' : 
-                    data.departmentId === 3 ? 'Human Resources' : 'Operations',
-        departmentId: data.departmentId,
-        position: data.position || 'Staff',
-        isActive: true,
-        createdAt: new Date().toISOString()
-      };
-    }
+    const res = await fetch(`${API_BASE}/admin/users`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.message || 'Gagal menambahkan karyawan');
+    return json.data;
+  },
+
+  async updateUser(id, data) {
+    const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.message || 'Gagal memperbarui karyawan');
+    return json.data;
+  },
+
+  async resetUserPassword(id, newPassword) {
+    const res = await fetch(`${API_BASE}/admin/users/${id}/reset-password`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(newPassword)
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.message || 'Gagal mereset password');
+    return json.data;
+  },
+
+  async deleteUser(id) {
+    const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.message || 'Gagal menghapus karyawan');
+    return json.data;
   },
 
   async setUserStatus(id, isActive) {
-    try {
-      const res = await fetch(`${API_BASE}/admin/users/${id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(isActive)
-      });
-      const json = await res.json();
-      return json.data;
-    } catch (e) {
-      return true;
-    }
+    const res = await fetch(`${API_BASE}/admin/users/${id}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(isActive)
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.message || 'Gagal mengubah status karyawan');
+    return json.data;
   },
 
   async getPrinters() {
