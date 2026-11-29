@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PrintGuard.UI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4bdf30c962542147c58432c2159bb5bb1633017b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+69147b86674700428f0fafa17f53bcbaaa3692db")]
 [assembly: System.Reflection.AssemblyProductAttribute("PrintGuard.UI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PrintGuard.UI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
