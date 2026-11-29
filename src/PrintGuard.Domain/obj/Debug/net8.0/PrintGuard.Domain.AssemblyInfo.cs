@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PrintGuard.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a9642bf2b5a1133bd440d97659071fd5faae66d7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4bdf30c962542147c58432c2159bb5bb1633017b")]
 [assembly: System.Reflection.AssemblyProductAttribute("PrintGuard.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PrintGuard.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

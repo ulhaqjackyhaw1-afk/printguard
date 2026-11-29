@@ -245,7 +245,8 @@ public class Worker : BackgroundService
             var localExe = Path.Combine(baseDir, "PrintGuard.UI.exe");
             var projectDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "PrintGuard.UI"));
 
-            var args = $"--job-id {dbJobId} --printer \"{printerName}\" --document \"{docName}\" --computer-id {_computerId} --spooler-id {spoolerJobId}";
+            var apiUrl = _http.BaseAddress?.ToString() ?? "http://localhost:5000/api/v1/";
+            var args = $"--job-id {dbJobId} --printer \"{printerName}\" --document \"{docName}\" --computer-id {_computerId} --spooler-id {spoolerJobId} --api-url \"{apiUrl}\"";
             _logger.LogInformation("Launching UI Popup with args: {Args}", args);
 
             if (File.Exists(directExe))

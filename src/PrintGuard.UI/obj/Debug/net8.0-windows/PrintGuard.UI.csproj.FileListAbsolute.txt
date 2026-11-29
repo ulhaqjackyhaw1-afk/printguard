@@ -52,3 +52,4 @@ C:\ulhaq\project\printguard\src\PrintGuard.UI\obj\Debug\net8.0-windows\refint\Pr
 C:\ulhaq\project\printguard\src\PrintGuard.UI\obj\Debug\net8.0-windows\PrintGuard.UI.pdb
 C:\ulhaq\project\printguard\src\PrintGuard.UI\obj\Debug\net8.0-windows\PrintGuard.UI.genruntimeconfig.cache
 C:\ulhaq\project\printguard\src\PrintGuard.UI\obj\Debug\net8.0-windows\ref\PrintGuard.UI.dll
+C:\ulhaq\project\printguard\src\PrintGuard.UI\bin\Debug\net8.0-windows\appsettings.json

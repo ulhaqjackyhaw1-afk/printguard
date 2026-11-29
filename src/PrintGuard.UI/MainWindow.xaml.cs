@@ -23,7 +23,7 @@ public partial class MainWindow : Window
         "session.dat"
     );
 
-    public MainWindow(string jobId, string printerName, string documentName, long computerId, int spoolerJobId)
+    public MainWindow(string jobId, string printerName, string documentName, long computerId, int spoolerJobId, string apiBaseUrl = "http://localhost:5000/api/v1/")
     {
         InitializeComponent();
 
@@ -36,13 +36,15 @@ public partial class MainWindow : Window
         TxtDocName.Text = _documentName;
         TxtPrinterName.Text = _printerName;
 
+        if (!apiBaseUrl.EndsWith("/")) apiBaseUrl += "/";
+
         var handler = new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         };
         _http = new HttpClient(handler)
         {
-            BaseAddress = new Uri("http://localhost:5000/api/v1/")
+            BaseAddress = new Uri(apiBaseUrl)
         };
 
         Loaded += MainWindow_Loaded;
