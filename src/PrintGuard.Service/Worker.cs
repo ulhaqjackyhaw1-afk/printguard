@@ -46,12 +46,14 @@ public class Worker : BackgroundService
         // 1. Register Client Device
         await RegisterDeviceAsync(stoppingToken);
 
-        var pollMs = _config.GetValue<int>("PrintGuard:QueuePollIntervalMs", 150);
-        var pollInterval = TimeSpan.FromMilliseconds(Math.Max(50, pollMs));
+        var pollMs = _config.GetValue<int>("PrintGuard:QueuePollIntervalMs", 800);
+        var pollInterval = TimeSpan.FromMilliseconds(Math.Max(200, pollMs));
         var heartbeatInterval = TimeSpan.FromSeconds(_config.GetValue<int>("PrintGuard:HeartbeatIntervalSeconds", 60));
         var lastHeartbeat = DateTime.MinValue;
 
-        var watchedPrinters = _config.GetSection("PrintGuard:WatchedPrinters").Get<string[]>() ?? Array.Empty<string>();
+        var lastPrinterScan = DateTime.MinValue;
+        var printerScanInterval = TimeSpan.FromSeconds(30);
+        string[] printersToWatch = Array.Empty<string>();
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -64,11 +66,19 @@ public class Worker : BackgroundService
                     lastHeartbeat = DateTime.UtcNow;
                 }
 
-                // Spooler Queue Monitoring (dynamic over all installed physical/virtual printers)
-                var printersToWatch = _config.GetSection("PrintGuard:WatchedPrinters").Get<string[]>() ?? Array.Empty<string>();
-                if (printersToWatch.Length == 0)
+                // Spooler Queue Monitoring (cached printer list refreshed every 30s to prevent RPC flood)
+                if (DateTime.UtcNow - lastPrinterScan >= printerScanInterval || printersToWatch.Length == 0)
                 {
-                    printersToWatch = _spooler.GetInstalledPrinterNames().ToArray();
+                    var configuredPrinters = _config.GetSection("PrintGuard:WatchedPrinters").Get<string[]>() ?? Array.Empty<string>();
+                    if (configuredPrinters.Length > 0)
+                    {
+                        printersToWatch = configuredPrinters;
+                    }
+                    else
+                    {
+                        printersToWatch = _spooler.GetInstalledPrinterNames().ToArray();
+                    }
+                    lastPrinterScan = DateTime.UtcNow;
                 }
 
                 foreach (var printer in printersToWatch)

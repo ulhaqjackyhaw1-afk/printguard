@@ -54,14 +54,11 @@ public class SpoolerManager
     public List<SpoolerJobDetail> GetJobs(string printerName)
     {
         var result = new List<SpoolerJobDetail>();
-        var def = new WinSpool.PRINTER_DEFAULTS { DesiredAccess = WinSpool.PRINTER_ALL_ACCESS };
 
-        if (!WinSpool.OpenPrinter(printerName, out var hPrinter, ref def))
+        // Open with default read-only access (IntPtr.Zero) to avoid locking printer or RPC stalls
+        if (!WinSpool.OpenPrinter(printerName, out var hPrinter, IntPtr.Zero))
         {
-            if (!WinSpool.OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
-            {
-                return result;
-            }
+            return result;
         }
 
         try
@@ -185,22 +182,42 @@ public class SpoolerManager
 
     private bool SendCommand(string printerName, int jobId, int command)
     {
-        var def = new WinSpool.PRINTER_DEFAULTS { DesiredAccess = WinSpool.PRINTER_ALL_ACCESS };
-        if (!WinSpool.OpenPrinter(printerName, out var hPrinter, ref def))
+        int[] accessRights = { 
+            WinSpool.PRINTER_ALL_ACCESS, 
+            WinSpool.PRINTER_ACCESS_ADMINISTER | WinSpool.PRINTER_ACCESS_USE,
+            WinSpool.PRINTER_ACCESS_USE,
+            0 
+        };
+
+        foreach (var access in accessRights)
         {
-            if (!WinSpool.OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
+            IntPtr hPrinter = IntPtr.Zero;
+            bool opened;
+            if (access != 0)
             {
-                return false;
+                var def = new WinSpool.PRINTER_DEFAULTS { DesiredAccess = access };
+                opened = WinSpool.OpenPrinter(printerName, out hPrinter, ref def);
+            }
+            else
+            {
+                opened = WinSpool.OpenPrinter(printerName, out hPrinter, IntPtr.Zero);
+            }
+
+            if (!opened || hPrinter == IntPtr.Zero) continue;
+
+            try
+            {
+                if (WinSpool.SetJob(hPrinter, jobId, 0, IntPtr.Zero, command))
+                {
+                    return true;
+                }
+            }
+            finally
+            {
+                WinSpool.ClosePrinter(hPrinter);
             }
         }
 
-        try
-        {
-            return WinSpool.SetJob(hPrinter, jobId, 0, IntPtr.Zero, command);
-        }
-        finally
-        {
-            WinSpool.ClosePrinter(hPrinter);
-        }
+        return false;
     }
 }

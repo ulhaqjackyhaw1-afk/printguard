@@ -8,6 +8,6 @@ build_property.PlatformNeutralAssembly =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = PrintGuard.Infrastructure
-build_property.ProjectDir = C:\ulhaq\project\printguard\src\PrintGuard.Infrastructure\
+build_property.ProjectDir = D:\1. MAGANG\2. ULHAQ\print-agent\src\PrintGuard.Infrastructure\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 

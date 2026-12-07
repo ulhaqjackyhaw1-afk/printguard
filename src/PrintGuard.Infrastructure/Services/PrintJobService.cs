@@ -49,19 +49,40 @@ public class PrintJobService : IPrintJobService
             await _db.SaveChangesAsync();
         }
 
-        var computer = await _db.Computers.FindAsync(request.ComputerId);
+        Computer? computer = null;
+        if (request.ComputerId > 0)
+        {
+            computer = await _db.Computers.FindAsync(request.ComputerId);
+        }
+
         if (computer == null)
         {
-            // Fallback computer
             computer = await _db.Computers.FirstOrDefaultAsync();
         }
 
-        var computerId = computer?.Id ?? request.ComputerId;
+        if (computer == null)
+        {
+            // Auto-register default computer if table is currently empty
+            computer = new Computer
+            {
+                Hostname = Environment.MachineName,
+                IpAddress = "127.0.0.1",
+                WindowsVersion = Environment.OSVersion.VersionString,
+                AgentVersion = "1.0.0",
+                Status = "ONLINE",
+                LastSeenAt = DateTime.UtcNow,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.Computers.Add(computer);
+            await _db.SaveChangesAsync();
+        }
+
+        var computerId = computer?.Id ?? (request.ComputerId > 0 ? request.ComputerId : null);
 
         var job = new PrintJob
         {
             ServerJobId = request.ServerJobId,
-            ComputerId = computerId > 0 ? computerId : null,
+            ComputerId = computerId,
             PrinterId = printer.Id,
             DocumentName = request.DocumentName,
             TotalPages = request.TotalPages > 0 ? request.TotalPages : 1,
@@ -84,7 +105,7 @@ public class PrintJobService : IPrintJobService
 
         await _db.SaveChangesAsync();
 
-        return ApiResponse<PrintJobResponse>.Ok(MapToResponse(job, printer.Name, computer.Hostname), "Print job registered and held");
+        return ApiResponse<PrintJobResponse>.Ok(MapToResponse(job, printer.Name, computer?.Hostname), "Print job registered and held");
     }
 
     public async Task<ApiResponse<PrintJobResponse>> GetPrintJobByIdAsync(Guid id)
